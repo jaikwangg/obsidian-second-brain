@@ -10,6 +10,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - **Optional First-Brain wiki-style variant (#330, by @2Obe).** `/obsidian-init` configures a human-maintained source layer and wiki destinations through its existing agent-driven workflow. A source folder spelled differently (`First_Brain/`, `first brain/`) is protected by the exact name init found. Individual ingestion preserves originals, records local provenance, and keeps source conflicts in the derived layer. Protection is instruction-based; no bulk ingestion or background synchronization is introduced.
 
+### Fixed
+
+- **`vault_health` now warns about links that only match a filename when dashes are ignored.** The health check folds em-dashes and en-dashes into hyphens before resolving a wikilink (#31, #63), so `[[2026-04-27 - Tide retention rebuild]]` counted as found against a file of the same name written with an em-dash. Obsidian matches names exactly, so clicking that link opens a new empty note. These links are now reported as `dash_mismatch_link` (warning) under "Dash-mismatch links", with the filename they nearly match; they are still not counted as wanted notes. The sample vault had six such links: its two em-dash filenames are renamed to plain hyphens, so every link resolves. Two tests in `tests/test_smoke.py` cover the warning and confirm that a link using the same dash as its filename is not flagged.
+
 ## [0.18.1] - 2026-10-20
 
 ### Fixed

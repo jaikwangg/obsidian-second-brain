@@ -44,5 +44,5 @@ Promote to a feature spec inside [[Projects/Tide]] if the rebuild ships clean an
 
 ## Sources
 
-- Origin: pair session with [[people/Sam Patel]] on 2026-04-27, see [[wiki/logs/2026-04-27 — Tide retention rebuild]]
+- Origin: pair session with [[people/Sam Patel]] on 2026-04-27, see [[wiki/logs/2026-04-27 - Tide retention rebuild]]
 - Adjacent: TBD competitor research on rest mechanics

@@ -411,6 +411,28 @@ def test_health_normalizes_dashes_in_links(tmp_path):
     assert '"wanted_note"' not in result.stdout, (
         "hyphen-written link to em-dash filename was counted as a wanted note:\n" + result.stdout
     )
+    data = json.loads(result.stdout)
+    mismatches = [i for i in data["issues"] if i["type"] == "dash_mismatch_link"]
+    assert len(mismatches) == 1, mismatches
+    assert mismatches[0]["severity"] == "warning"
+    assert "Home.md" in mismatches[0]["files"]
+
+
+def test_health_exact_dash_links_are_not_flagged(tmp_path):
+    """A link that uses the same dash as its filename resolves in Obsidian, so it
+    must not be reported as a dash mismatch."""
+    em = "\u2014"
+    (tmp_path / f"2026-05-22 {em} Review.md").write_text("# Review\n", encoding="utf-8")
+    (tmp_path / "Plain - Note.md").write_text("# Plain\n", encoding="utf-8")
+    (tmp_path / "Home.md").write_text(
+        f"See [[2026-05-22 {em} Review]] and [[Plain - Note]].\n", encoding="utf-8"
+    )
+    result = subprocess.run(
+        [sys.executable, "scripts/vault_health.py", "--path", str(tmp_path), "--json"],
+        cwd=REPO_ROOT, check=False, capture_output=True, text=True,
+    )
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert '"dash_mismatch_link"' not in result.stdout, result.stdout
 
 
 def _run_health_json(tmp_path):

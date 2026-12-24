@@ -1093,6 +1093,32 @@ def check_wanted_notes(notes: dict, vault: Path, excludes=None) -> list:
                 or link_stem in all_files
                 or link_dash_norm in all_files
             )
+            # Resolved only because em/en-dashes were folded to hyphens: this
+            # tool counts the link as found, but Obsidian matches names exactly,
+            # so clicking it opens a new empty note instead. Report it so the
+            # link or the filename can be fixed; it is not a wanted note.
+            exact = (
+                link_stem in all_stems
+                or link_norm in all_stems
+                or link_stem in all_aliases
+                or link_norm in all_aliases
+                or _nfc(link).lower() in all_files
+                or f"{_nfc(link).lower()}.md" in all_files
+                or link_stem in all_files
+            )
+            if resolved and not exact:
+                target = all_stems_dash_norm.get(link_dash_norm, "")
+                target_name = Path(target).stem if target else "a dash-variant filename"
+                issues.append({
+                    "type": "dash_mismatch_link",
+                    "severity": "warning",
+                    "message": (
+                        f"[[{link}]] in {rel} only matches '{target_name}' when "
+                        "dashes are ignored; Obsidian will not resolve it. Use the "
+                        "same dash in the link and the filename."
+                    ),
+                    "files": [rel] + ([target] if target else []),
+                })
             if not resolved:
                 # A "link" longer than the filesystem allows for a name (inline
                 # script in a captured page, `[[null,null,...]]`) makes is_dir()
@@ -1398,6 +1424,8 @@ def run_health_check(vault: Path) -> dict:
         ("Wanted notes", [i for i in link_gaps if i["type"] == "wanted_note"]),
         ("Missing attachments",
          [i for i in link_gaps if i["type"] == "missing_attachment"]),
+        ("Dash-mismatch links",
+         [i for i in link_gaps if i["type"] == "dash_mismatch_link"]),
         ("Template leftovers", check_template_leftovers(notes)),
         ("Source payload", check_source_payload(notes, vault)),
         ("Source quality", check_source_quality(notes, vault)),
